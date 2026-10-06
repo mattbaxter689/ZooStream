@@ -84,8 +84,9 @@ Training and pipeline orchestration run on **Azure Machine Learning**, with hype
  
 This repo is under active early development. Not yet implemented (stubbed in `main.py`):
 
-Currently in works: 
-- [ ] Custom callback to log model to mlflow in Azure
+To update:
+- [ ] overwrite automatic model card created by `save_pretrained()`
+- [ ] add model asset creation from SDK
 
 To be implemented:
 - [ ] Fine-tuning/training pipeline step
