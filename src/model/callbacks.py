@@ -11,6 +11,8 @@ from transformers import (
 )
 import mlflow
 import mlflow.transformers
+import tempfile
+import shutil
 
 logger = logging.getLogger(__name__)
 
@@ -101,29 +103,28 @@ class ModelCardCallback(TrainerCallback):
         readme_path = Path(args.output_dir) / "README.md"
 
         self.trainer.create_model_card(
-            language="en",
-            license="apache-2.0",
-            tags=["text-generation", "lora", "azure-ml"],
             model_name="Qwen-Zookeeper-Producer",
-            dataset="custom-jsonl",
+            dataset_name="custom-jsonl",
+            tags=["text-generation", "lora", "azure-ml"],
         )
 
         metadata = self.create_final_metadata(args, state)
         with open(meta_path, "w", encoding="utf-8") as f:
             json.dump(metadata, f, indent=4)
 
-        mlflow.log_artifacts(args.output_dir, artifact_path="adapter_model")
+        with tempfile.TemporaryDirectory() as tmp:
+            staging = Path(tmp)
 
-        # mlflow.transformers.log_model(
-        #     transformers_model={
-        #         "model": trainer.model,
-        #         "tokenizer": trainer.processing_class,
-        #     },
-        #     model_config=quant_config,
-        #     artifact_path="best_model",
-        #     artifacts=extra_artifacts,
-        #     task="text-generation",
-        # )
+            # Adapter only: adapter_model.safetensors + adapter_config.json
+            self.trainer.model.save_pretrained(staging / "adapter")
+            self.trainer.processing_class.save_pretrained(
+                staging / "adapter"
+            )  # optional, tiny
+
+            shutil.copy(readme_path, staging / "README.md")
+            shutil.copy(meta_path, staging / self.artifact_filename)
+
+            mlflow.log_artifacts(str(staging), artifact_path="adapter_model")
 
         logger.info(f"Updated best checkpoint metadata at: {meta_path}")
 
@@ -152,6 +153,6 @@ class ModelCardCallback(TrainerCallback):
                 "learning_rate": args.learning_rate,
                 "batch_size": args.per_device_train_batch_size,
                 "gradient_accumulation_steps": args.gradient_accumulation_steps,
-                "max_seq_length": getattr(args, "max_seq_length", None),
+                "max_seq_length": getattr(args, "max_length", None),
             },
         }
