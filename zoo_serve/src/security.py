@@ -1,11 +1,14 @@
+from datetime import datetime, timezone
 import hmac
 import hashlib
 import secrets
 from fastapi.exceptions import HTTPException
-from fastapi import status
+from fastapi import status, Security
 from fastapi.security import APIKeyHeader
 
 from src.config import get_settings
+from src.repository import get_active_key_by_hash, touch_last_used
+from src.schemas import ApiKeyRecord
 
 
 KEY_PREFIX = "zs_"
@@ -38,8 +41,16 @@ def _unauthorized(detail: str) -> HTTPException:
     )
 
 
-# def require_api_key(raw_key: str | None = Security(_api_key_header)) -> ApiKeyRecord:
-#     if not raw_key:
-#         raise _unauthorized("Missing API key")
-#
-#     record =
+def require_api_key(raw_key: str | None = Security(_api_key_header)) -> ApiKeyRecord:
+    if not raw_key:
+        raise _unauthorized("Missing API key")
+
+    record = get_active_key_by_hash(hash_api_key(raw_key))
+    if record is None:
+        raise _unauthorized("Missing API key")
+
+    if record.expires_at and record.expires_at <= datetime.now(timezone.utc):
+        return _unauthorized("API key has expired")
+
+    touch_last_used(record.id)
+    return record
