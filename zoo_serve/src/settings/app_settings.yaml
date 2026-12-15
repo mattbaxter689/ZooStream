@@ -4,3 +4,4 @@ migrations_dir: migrations
 
 # API
 api_key_header: X-API-Key
+api_key_pepper: spicy-pepper
