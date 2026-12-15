@@ -1,0 +1,6 @@
+# Local storage
+database_path: data/zoo_serve.db
+migrations_dir: migrations
+
+# API
+api_key_header: X-API-Key
