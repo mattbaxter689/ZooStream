@@ -1,13 +1,16 @@
 from collections.abc import Iterator
+from contextlib import contextmanager
 import sqlite3
-from pathlib import Path
+
+from src.config import get_settings
 
 
+@contextmanager
 def get_connection() -> Iterator[sqlite3.Connection]:
     """
     Open a connection; commit on success, rollback on error, always close
     """
-    path = Path("data/zoo_serve.db")
+    path = get_settings().database_path
     path.parent.mkdir(parents=True, exist_ok=True)
 
     conn = sqlite3.connect(path, timeout=30)

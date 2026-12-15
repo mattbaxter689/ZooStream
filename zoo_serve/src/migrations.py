@@ -1,8 +1,8 @@
 import logging
 import hashlib
 import re
-from database import get_connection
-from pathlib import Path
+from src.database import get_connection
+from src.config import get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +26,7 @@ def run_migrations() -> list[str]:
     """
     Apply pending migrations. Returns the versions applied in this run
     """
-    migrations_dir = Path("./migrations")
+    migrations_dir = get_settings().migrations_dir
     files = sorted(p for p in migrations_dir.glob("*.sql"))
 
     applied_now: list[str] = []
@@ -87,3 +87,5 @@ def run_migrations() -> list[str]:
 
             logger.info("Applied migration %s", path.name)
             applied_now.append(version)
+
+    return applied_now
