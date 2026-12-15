@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     # API
     cors_allow_origins: str = "*"
     api_key_header: str = "X-API-Key"
+    api_key_pepper: str = "spicy-pepper"
 
     @classmethod
     def settings_customise_sources(
