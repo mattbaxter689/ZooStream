@@ -12,6 +12,7 @@ dependencies = [
     "mlflow==2.16.2",
     "mlflow-skinny==2.16.2",
     "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
     "ruff>=0.17.7",
     "transformers>=5.27.1",
     "uvicorn>=0.57.0",
