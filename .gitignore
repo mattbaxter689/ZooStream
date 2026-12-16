@@ -11,3 +11,4 @@ wheels/
 *.env
 zoo_serve/data/
 zoo_serve/qwen_model/
+zoo_serve/model_cache/
