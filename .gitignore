@@ -10,3 +10,4 @@ wheels/
 .venv
 *.env
 zoo_serve/data/
+zoo_serve/qwen_model/
