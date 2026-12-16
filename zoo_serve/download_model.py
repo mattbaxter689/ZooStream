@@ -151,11 +151,8 @@ def main() -> int:
     # 2. Build the servable model --------------------------------------------
     if adapter_dir:
         peft_config = PeftConfig.from_pretrained(adapter_dir)
-        if settings.base_model_location:
-            base_id = settings.base_model_location
-        else:
-            raise SystemExit("No HF token configured to download model")
-
+        base_id = settings.base_model_dir or peft_config.base_model_name_or_path
+        log.info("Found LoRA/QLoRA adapter. Base model: %s", base_id)
         log.info("Found LoRA/QLoRA adapter. Base model: %s", base_id)
 
         model = AutoModelForCausalLM.from_pretrained(
