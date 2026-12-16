@@ -1,6 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 from pydantic import field_validator
+from typing import Literal
 from pydantic_settings import (
     BaseSettings,
     SettingsConfigDict,
@@ -16,7 +17,13 @@ class Settings(BaseSettings):
         yaml_file=BASE_DIR / "src/settings/app_settings.yaml"
     )
 
+    model_source: Literal["mlflow", "azureml"] = "mlflow"
+
+    base_model_id: str = "Qwen/Qwen2.5-1.5B-Instruct"
+    base_model_dir: Path = BASE_DIR / "qwen_model"
+
     # Local Storage
+    model_dir: Path = BASE_DIR / "model_cache"
     database_path: Path = BASE_DIR / "data" / "zoo_serve.db"
     migrations_dir: Path = BASE_DIR / "migrations"
 
@@ -24,6 +31,13 @@ class Settings(BaseSettings):
     cors_allow_origins: str = "*"
     api_key_header: str = "X-API-Key"
     api_key_pepper: str = "spicy-pepper"
+
+    # MlFlow and Azure
+    azure_subscription_id: str | None = None
+    azure_resource_group: str | None = None
+    azure_workspace_name: str | None = None
+
+    mlflow_tracking_uri: str | None = None
 
     @classmethod
     def settings_customise_sources(
@@ -51,6 +65,15 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_allow_origins.split(",") if o.strip()]
+
+    @property
+    def merged_model_path(self) -> Path:
+        """Where the download script leaves the ready-to-serve model"""
+        return self.model_dir / "merged"
+
+    @property
+    def base_model_location(self) -> Path:
+        return self.base_model_dir / self.base_model_id
 
 
 @lru_cache

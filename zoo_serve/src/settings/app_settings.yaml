@@ -1,7 +1,15 @@
+model_source: mlflow
+
+base_model_id: Qwen/Qwen2.5-1.5B-Instruct
+base_model_dir: qwen_model
+
 # Local storage
 database_path: data/zoo_serve.db
 migrations_dir: migrations
+model_dir: model_cache
 
 # API
+model_dir: model_cache
 api_key_header: X-API-Key
 api_key_pepper: spicy-pepper
+
