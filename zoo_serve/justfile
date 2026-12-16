@@ -1,0 +1,9 @@
+set dotenv-load := true
+
+# Download the model
+download:
+    uv run download_model.py
+
+# Serve the API
+serve:
+    uv run main.py
