@@ -43,7 +43,7 @@ def fetch_one(sql: str, params: tuple[Any, ...] = ()) -> dict[str, Any] | None:
     """
     with get_connection() as conn:
         row = conn.execute(sql, params).fetchone()
-    return dict(row) if row else None
+        return dict(row) if row else None
 
 
 def fetch_all(sql: str, params: tuple[Any, ...] = ()) -> list[dict[str, Any]] | None:
@@ -52,8 +52,7 @@ def fetch_all(sql: str, params: tuple[Any, ...] = ()) -> list[dict[str, Any]] | 
     """
     with get_connection() as conn:
         rows = conn.execute(sql, params).fetchall()
-
-    return [dict(r) for r in rows] if rows else None
+        return [dict(r) for r in rows] if rows else None
 
 
 def ping() -> bool:
