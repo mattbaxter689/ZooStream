@@ -13,3 +13,8 @@ model_dir: model_cache
 api_key_header: X-API-Key
 api_key_pepper: spicy-pepper
 
+# CPU inference
+torch_dtype: bfloat16
+max_concurrent_generations: 1
+default_max_new_tokens: 256
+max_new_tokens_limit: 512

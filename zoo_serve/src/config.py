@@ -38,6 +38,14 @@ class Settings(BaseSettings):
     azure_workspace_name: str | None = None
 
     mlflow_tracking_uri: str | None = None
+    mlflow_model_uri: str | None = None
+
+    # CPU inference
+    torch_dtype: Literal["float32", "bfloat16", "float16"] = "bfloat16"
+    torch_num_threads: int | None = None
+    max_concurrent_generations: int = 1
+    default_max_new_tokens: int = 256
+    max_new_tokens_limit: int = 512
 
     @classmethod
     def settings_customise_sources(
@@ -46,16 +54,18 @@ class Settings(BaseSettings):
         init_settings: PydanticBaseSettingsSource,
         env_settings: PydanticBaseSettingsSource,
         dotenv_settings: PydanticBaseSettingsSource,
-        file_secret_settings: PydanticBaseSettingsSource,
         **kwargs: PydanticBaseSettingsSource,
     ) -> tuple[PydanticBaseSettingsSource, ...]:
         return (
-            YamlConfigSettingsSource(settings_cls),
             init_settings,
             env_settings,
+            YamlConfigSettingsSource(settings_cls),
+            dotenv_settings,
         )
 
-    @field_validator("database_path", "migrations_dir", mode="after")
+    @field_validator(
+        "database_path", "migrations_dir", "model_dir", "base_model_dir", mode="after"
+    )
     @classmethod
     def resolve_path_relative_to_base(cls, value: Path) -> Path:
         if value.is_absolute():
@@ -70,10 +80,6 @@ class Settings(BaseSettings):
     def merged_model_path(self) -> Path:
         """Where the download script leaves the ready-to-serve model"""
         return self.model_dir / "merged"
-
-    @property
-    def base_model_location(self) -> Path:
-        return self.base_model_dir / self.base_model_id
 
 
 @lru_cache
