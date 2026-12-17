@@ -1,5 +1,6 @@
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict
+from enum import Enum
 
 
 class ApiKeyRecord(BaseModel):
@@ -25,3 +26,12 @@ class ApiKeyRecord(BaseModel):
         when executing SQL queries
         """
         return ", ".join(cls.model_fields.keys())
+
+
+class LogState(str, Enum):
+    """
+    The states based on what the training data was labelled with
+    """
+
+    NORMAL = "NORMAL_OPERATIONAL"
+    ANOMALOUS = "ANOMALOUS_FAILURE"
