@@ -18,3 +18,8 @@ torch_dtype: bfloat16
 max_concurrent_generations: 1
 default_max_new_tokens: 256
 max_new_tokens_limit: 512
+
+# Log generation
+default_log_lines: 6
+max_log_lines: 15
+eos_token: "<|im_end|>"

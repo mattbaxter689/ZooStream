@@ -47,6 +47,16 @@ class Settings(BaseSettings):
     default_max_new_tokens: int = 256
     max_new_tokens_limit: int = 512
 
+    # Log generation
+    default_log_lines: int = 6
+    max_log_lines: int = 15
+    tokens_per_log_line: int = 80
+
+    # TRL prompt/completion data
+    use_chat_template: bool = True
+    prompt_template: str = "{instruction}"
+    eos_token: str = "<|im_end|>"
+
     @classmethod
     def settings_customise_sources(
         cls,
