@@ -13,7 +13,7 @@ def insert_new_api_key(
 
     key_id = execute(
         "INSERT INTO api_keys (name, key_prefix, key_hash, expires_at) VALUES (?, ?, ?, ?)",
-        (name, key_prefix, key_hash, datetime.isoformat() if expires_at else None),
+        (name, key_prefix, key_hash, expires_at.isoformat() if expires_at else None),
     )
     if key_id is None:
         raise RuntimeError("Faild to create new key id")

@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     azure_subscription_id: str | None = None
     azure_resource_group: str | None = None
     azure_workspace_name: str | None = None
+    azureml_model_name: str | None = None
 
     mlflow_tracking_uri: str | None = None
     mlflow_model_uri: str | None = None

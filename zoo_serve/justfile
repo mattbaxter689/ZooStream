@@ -13,7 +13,4 @@ key:
     uv run create_api_key.py
 
 # Run all services
-run:
-    download
-    key
-    serve
+run: download key server
