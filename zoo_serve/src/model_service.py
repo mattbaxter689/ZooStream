@@ -1,6 +1,6 @@
 import asyncio
 import time
-import logging
+import structlog
 from torch import set_num_threads, get_num_threads
 import torch
 
@@ -10,7 +10,7 @@ from src.config import Settings
 from src.prompts import build_instruction
 from src.schemas import GenerationRequest, GenerationResponse
 
-logger = logging.getLogger(__name__)
+logger = structlog.get_logger("model_service")
 
 
 class ModelNotReadyError(RuntimeError):

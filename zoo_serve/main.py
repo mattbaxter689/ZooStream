@@ -1,12 +1,13 @@
-import logging
 from contextlib import asynccontextmanager
-from fastapi import Depends, FastAPI, HTTPException, Request, status
+from fastapi import Depends, FastAPI, HTTPException, Request, status, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
+import structlog
+from structlog.contextvars import bind_contextvars
 import uvicorn
 
 from src.database import ping
@@ -21,13 +22,13 @@ from src.schemas import (
     HealthResponse,
 )
 from src.security import require_api_key
+from src.logs import configure_log, context_middleware, key_fingerprint
 
 LIMIT = "5/minute"
 
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
-)
-logger = logging.getLogger("main")
+# Create the logger and configure app settings
+configure_log()
+logger = structlog.get_logger("main")
 settings = get_settings()
 
 
@@ -70,6 +71,13 @@ async def too_many_requests(request: Request, exc: RateLimitExceeded):
     )
 
 
+@app.middleware("http")
+async def logging_context_middleware(request: Request, call_next):
+    response = await context_middleware(request, call_next)
+
+    return response
+
+
 origins = settings.cors_origin_list
 app.add_middleware(
     CORSMiddleware,
@@ -81,7 +89,6 @@ app.add_middleware(
 
 
 @app.get("/health", response_model=HealthResponse, tags=["system"])
-@limiter.limit(LIMIT)
 async def health(request: Request) -> HealthResponse:
     service: ModelService | None = getattr(request.app.state, "model_service", None)
     return HealthResponse(
@@ -101,11 +108,15 @@ async def health(request: Request) -> HealthResponse:
 async def generate(
     payload: GenerationRequest,
     request: Request,
-    _api_key: ApiKeyRecord = Depends(require_api_key),
+    response: Response,
+    api_key: ApiKeyRecord = Depends(require_api_key),
 ) -> GenerationResponse:
     """
     Generate a window of synthetic ZooKeeper log lines
     """
+    bind_contextvars(key_fingerprint=key_fingerprint(api_key))
+    logger.info("request_payload", payload=payload.model_dump())
+
     service: ModelService = request.app.state.model_service
 
     try:

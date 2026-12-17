@@ -1,10 +1,10 @@
-import logging
+import structlog
 import hashlib
 import re
 from src.database import get_connection
 from src.config import get_settings
 
-logger = logging.getLogger(__name__)
+logger = structlog.get_logger("migrations")
 
 _FILENAME_RE = re.compile(r"^(\d{3,})_([a-z0-9_]+)\.sql$")
 
