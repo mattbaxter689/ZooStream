@@ -7,3 +7,13 @@ download:
 # Serve the API
 serve:
     uv run main.py
+
+# Create API key
+key:
+    uv run create_api_key.py
+
+# Run all services
+run:
+    download
+    key
+    serve
