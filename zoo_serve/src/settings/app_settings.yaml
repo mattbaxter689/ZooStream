@@ -1,6 +1,25 @@
+model_source: mlflow
+
+base_model_id: Qwen/Qwen2.5-1.5B-Instruct
+base_model_dir: qwen_model
+
 # Local storage
 database_path: data/zoo_serve.db
 migrations_dir: migrations
+model_dir: model_cache
 
 # API
+model_dir: model_cache
 api_key_header: X-API-Key
+api_key_pepper: spicy-pepper
+
+# CPU inference
+torch_dtype: bfloat16
+max_concurrent_generations: 1
+default_max_new_tokens: 256
+max_new_tokens_limit: 512
+
+# Log generation
+default_log_lines: 6
+max_log_lines: 15
+eos_token: "<|im_end|>"

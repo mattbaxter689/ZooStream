@@ -1,16 +1,91 @@
 import logging
+from contextlib import asynccontextmanager
+from fastapi import Depends, FastAPI, HTTPException, Request, status
+from fastapi.concurrency import run_in_threadpool
+from fastapi.middleware.cors import CORSMiddleware
+import uvicorn
 
+from src.database import ping
+from src.config import get_settings
 from src.migrations import run_migrations
+from src.model_service import ModelNotReadyError, ModelService
+from src.schemas import (
+    ApiKeyRecord,
+    ErrorResponse,
+    GenerationRequest,
+    GenerationResponse,
+    HealthResponse,
+)
+from src.security import require_api_key
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
 )
 logger = logging.getLogger("main")
 
+settings = get_settings()
 
-def main():
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Bring database schema up to date
     applied = run_migrations()
+    logger.info(f"Migrations applied in startup: {applied}")
+
+    # Load the model and keep it in memory for app lifetime
+    service = ModelService(settings)
+    service.load()
+    app.state.model_service = service
+
+    yield
+
+    app.state.model_service = None
+
+
+app = FastAPI(title="ZooStream Serving API", version="1.0.0", lifespan=lifespan)
+
+origins = settings.cors_origin_list
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials="*" not in origins,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/health", response_model=HealthResponse, tags=["system"])
+async def health(request: Request) -> HealthResponse:
+    service: ModelService | None = getattr(request.app.state, "model_service", None)
+    return HealthResponse(
+        status="ok",
+        model_loaded=bool(service and service.is_loaded),
+        database_ok=await run_in_threadpool(ping),
+    )
+
+
+@app.post(
+    "/v1/logs/generate",
+    response_model=GenerationResponse,
+    responses={401: {"model": ErrorResponse}, 503: {"model": ErrorResponse}},
+    tags=["inference"],
+)
+async def generate(
+    payload: GenerationRequest,
+    request: Request,
+    _api_key: ApiKeyRecord = Depends(require_api_key),
+) -> GenerationResponse:
+    """
+    Generate a window of synthetic ZooKeeper log lines
+    """
+    service: ModelService = request.app.state.model_service
+
+    try:
+        async with service.semaphore:
+            return await run_in_threadpool(service.generate, payload)
+    except ModelNotReadyError as e:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(e)) from e
 
 
 if __name__ == "__main__":
-    main()
+    uvicorn.run(app, host=settings.api_host, port=settings.api_port)
