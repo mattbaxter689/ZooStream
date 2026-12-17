@@ -47,10 +47,10 @@ def require_api_key(raw_key: str | None = Security(_api_key_header)) -> ApiKeyRe
 
     record = get_active_key_by_hash(hash_api_key(raw_key))
     if record is None:
-        raise _unauthorized("Missing API key")
+        raise _unauthorized("No active API key found")
 
     if record.expires_at and record.expires_at <= datetime.now(timezone.utc):
-        return _unauthorized("API key has expired")
+        raise _unauthorized("API key has expired")
 
     touch_last_used(record.id)
     return record

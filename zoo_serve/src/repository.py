@@ -29,7 +29,7 @@ def get_active_key_by_hash(key_hash: str) -> ApiKeyRecord | None:
     Fetch the key by it's hased value, ensuring that it checks for ACTIVE keys
     """
     row = fetch_one(
-        f"SELECT {ApiKeyRecord.header_csv()} FROM api_keys WHERE key_has = ? and is_active = 1",
+        f"SELECT {ApiKeyRecord.header_csv()} FROM api_keys WHERE key_hash = ? and is_active = 1",
         (key_hash,),
     )
 

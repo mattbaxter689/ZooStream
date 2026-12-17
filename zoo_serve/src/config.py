@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     cors_allow_origins: str = "*"
     api_key_header: str = "X-API-Key"
     api_key_pepper: str = "spicy-pepper"
+    api_host: str = "localhost"
+    api_port: int = 8000
 
     # MlFlow and Azure
     azure_subscription_id: str | None = None
