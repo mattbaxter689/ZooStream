@@ -1,29 +1,16 @@
-output_name: "sft_transformed.jsonl"
-anomaly_keywords:
-  - "ERROR"
-  - "WARN"
-  - "Exception"
-  - "ConnectionLoss"
-  - "SESSION EXPIRED"
-  - "FAILED"
+# output_name: "sft_transformed.jsonl"
 seed: 42
-split_fractions:  
-  - 0.8
-  - 0.1
-  - 0.1
+split_fractions:  [0.8, 0.1, 0.1]
 block_duration_minutes: 60
 max_gap_seconds: 300
-embargo_seconds: 200
-windows_per_100_lines: 5.0
+embargo_seconds: 120
+source_split_tolerance_seconds: 300
+windows_per_100_lines: 10.0
 duration_share: 0.4
 min_lines: 5
 max_lines: 200
-durations_s: 
-  - 10
-  - 30
-  - 60
-  - 120
-  - 300
+durations_s: [10, 30, 60, 130, 300]
 max_output_chars: 24000
-max_samples: 50000
+max_windows_per_block: 40
+max_samples: 3000
 

@@ -3,7 +3,7 @@ import time
 from collections.abc import Iterable, Iterator
 from datetime import datetime, timedelta
 
-OFFSET_RE = re.compile(r"^\+(\d{2}):(\d{2})(\d{2})\.(\d{3})")
+OFFSET_RE = re.compile(r"^\+(\d{2}):(\d{2}):(\d{2})\.(\d{3})")
 
 
 def _offset_seconds(m: re.Match) -> float:

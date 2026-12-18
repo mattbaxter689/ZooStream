@@ -91,7 +91,7 @@ def build_sft_dataset(
                 output = window.render()
                 if len(output) > config.max_output_chars:
                     continue
-                label = label_window(window, config.scenario_keyworks)
+                label = label_window(window, config.scenario_keywords)
                 records[split].append(
                     SFTRecord(
                         instruction=build_instruction(window, label, rng),
@@ -120,6 +120,6 @@ def build_sft_dataset(
                 f.write(json.dumps(r.to_dict()) + "\n")
         counts[split] = len(rows)
         logger.info(
-            f"{split}: {len(records)}, composition {dict(Counter(r.meta['composition'] for r in rows))}"
+            f"{split}: {len(rows)} records, composition {dict(Counter(r.meta['composition'] for r in rows))}"
         )
     return counts

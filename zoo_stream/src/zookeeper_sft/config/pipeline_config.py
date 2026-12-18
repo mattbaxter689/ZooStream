@@ -1,5 +1,4 @@
-from dataclasses import field
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 DEFAULT_SCENARIO_KEYWORDS: dict[str, tuple[str, ...]] = {
     "a leader election": (
@@ -40,7 +39,7 @@ class DataPrepPipelineConfig(BaseModel):
     Central config for data preparation and processing
     """
 
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, extra="forbid")
 
     log_regex: str = (
         r"^(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2},\d{3})\s+-\s+(\w+)\s+\[(.*?)\]\s+-\s+(.*)$"
@@ -70,6 +69,6 @@ class DataPrepPipelineConfig(BaseModel):
     # Caps the samples
     max_samples: int = 3000
 
-    scenario_keyworks: dict[str, tuple[str, ...]] = field(
+    scenario_keywords: dict[str, tuple[str, ...]] = Field(
         default_factory=lambda: dict(DEFAULT_SCENARIO_KEYWORDS)
     )

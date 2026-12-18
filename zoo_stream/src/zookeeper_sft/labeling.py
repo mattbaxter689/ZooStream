@@ -78,7 +78,7 @@ def _scenario_phase(label: WindowLabel) -> str:
             else "simulating a degraded cluster with repeated warnings or errors"
         )
 
-    return f"{base}, involving{comps}"
+    return f"{base}, involving {comps}"
 
 
 def build_instruction(window: Window, label: WindowLabel, rng: random.Random) -> str:

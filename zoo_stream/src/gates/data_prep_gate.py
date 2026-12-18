@@ -26,7 +26,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--config",
         type=Path,
-        default=Path("./src/configs/data_prep_pipeline.yaml"),
+        default=Path("configs/data_prep_pipeline.yaml"),
         help="Path to yaml config for data prep pipeline",
     )
 
