@@ -1,7 +1,6 @@
 import logging
 import argparse
 from pathlib import Path
-import sys
 
 from utils.logging_utils import setup_logging
 from zookeeper_sft.config.loader import load_config
@@ -27,7 +26,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--config",
         type=Path,
-        default=Path("configs/data_prep_pipeline.yaml"),
+        default=Path("./src/configs/data_prep_pipeline.yaml"),
         help="Path to yaml config for data prep pipeline",
     )
 
@@ -52,7 +51,8 @@ def run(args: argparse.Namespace):
 
     except Exception as e:
         logger.error(f"Error executing pipeline: {e}")
-        sys.exit(1)
+        raise
+        # sys.exit(1)
 
 
 if __name__ == "__main__":
