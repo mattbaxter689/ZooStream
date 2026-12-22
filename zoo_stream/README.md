@@ -64,3 +64,5 @@ This repo is under active early development. Not yet implemented (stubbed in `ma
     - Due to the cost associated with training these models, and my small GPU in Azure, this Fine-tuning script would only be an example, not actually implemented into the pipeline.
 - [ ] Evaluation gate for assessment of models before promotion
     - Due to not in the final scope but as a way to show off the assessment piece, this would be an example script, and not actually implemented into the pipeline
+- [ ] Add in tests
+- [ ] add in CI workflows at the minimum
