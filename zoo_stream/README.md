@@ -2,38 +2,13 @@
  
 Fine-tuning a small LLM (Qwen 2.5 Coder 1.5B Instruct) on real Apache Zookeeper log data, orchestrated as an Azure ML pipeline, so it can generate/stream realistic example error logs on demand via an API.
  
-> **Status:** early scaffolding / work in progress. Config, infra, and data-asset registration are in place; the actual pipeline steps (data versioning, training, serving) are stubbed out and not yet implemented. See [Project Status](#project-status) below.
+> **Status:** This project has completed it's initial scoping that I have designed. As of now, I still need to run the updates to the pipeline (Azure ML having issues with capacity at the moment), but this pipeline is completed for v1. For any future updates to the application, they can be found in   [Future Updates](#fun-future-updates).
  
 ## Overview
  
 The goal of this project is to take the [Zookeeper log dataset](dataset/Zookeeper_2k.log) (2k lines of real Zookeeper server logs), use it to fine-tune Qwen 2.5 Coder 1.5B Instruct, and expose the tuned model behind an API that can stream synthetic-but-realistic Zookeeper error logs — useful for testing log pipelines, alerting rules, or observability tooling without needing a live Zookeeper cluster misbehaving on demand.
  
 Training and pipeline orchestration run on **Azure Machine Learning**, with hyperparameter search handled by **Optuna**.
- 
-## Project structure
- 
-```
-.
-├── main.py                       # Pipeline entrypoint (AML client + DSL pipeline) — WIP
-├── dataset/
-│   └── Zookeeper_2k.log          # Raw Zookeeper log sample used for tuning
-├── infra/
-│   ├── Dockerfile                # Container image for the AML training environment
-│   ├── create_environment.py     # Registers the Docker-based AML Environment asset
-│   ├── qwen_asset.yaml           # AML data asset definition for the base Qwen model weights
-│   └── zoo_data.yaml             # AML data asset definition for the Zookeeper log dataset
-├── settings/
-│   └── orchestrator_config.yaml  # Workspace / compute / pipeline settings (env-var driven)
-├── src/config/
-│   ├── loader.py                 # YAML loaders with ${ENV_VAR} substitution
-│   ├── orchestrator_config.py    # Pydantic models for orchestrator_config.yaml
-│   ├── training_config.py        # Pydantic models for Optuna hyperparameter search space
-│   └── training_config.yaml      # Optuna trial / hyperparameter definitions
-├── environment_setup.sh          # One-shot script to register AML data assets + environment
-├── justfile                      # `just run` — submit the pipeline locally
-├── pyproject.toml                # Project metadata & dependencies (uv-managed)
-└── uv.lock
-```
  
 ## Prerequisites
  
@@ -84,11 +59,8 @@ Training and pipeline orchestration run on **Azure Machine Learning**, with hype
  
 This repo is under active early development. Not yet implemented (stubbed in `main.py`):
 
-To update:
-- [ ] overwrite automatic model card created by `save_pretrained()`
-- [ ] add model asset creation from SDK
-
-To be implemented:
+## Fun Future Updates
 - [ ] Fine-tuning/training pipeline step
-- [ ] Full DSL pipeline wiring and submission
-- [ ] The API for streaming generated example logs
+    - Due to the cost associated with training these models, and my small GPU in Azure, this Fine-tuning script would only be an example, not actually implemented into the pipeline.
+- [ ] Evaluation gate for assessment of models before promotion
+    - Due to not in the final scope but as a way to show off the assessment piece, this would be an example script, and not actually implemented into the pipeline
