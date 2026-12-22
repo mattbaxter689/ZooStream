@@ -19,6 +19,7 @@ ROOT = Path(__file__).parent
 CONFIG: OrchestratorConfig = load_orchestrator_config(
     "settings/orchestrator_config.yaml"
 )
+MODEL_NAME = "qwen-zookeeper-producer"
 
 
 # ----- AML client and environment -------
@@ -76,17 +77,36 @@ def model_fit_component() -> Command:
         command=(
             "python -m gates.model_fit_gate "
             "--model-dir ${{inputs.model_location}} "
-            "--train-data ${{inputs.train_data}}"
+            "--train-data ${{inputs.train_data}} "
+            "--model-output ${{outputs.model}} "
         ),
         inputs={
-            "model_location": Input(type="uri_folder", path=CONFIG.hfmodel.name),
+            "model_location": Input(type="uri_folder"),
             "train_data": Input(type="uri_folder", mode="rw_mount"),
         },
+        outputs={"model": Output(type="uri_folder", mode="rw_mount")},
+    )
+
+
+def register_component() -> Command:
+    """Registers the new adapter, compares it to production, promotes or rejects it."""
+    return command(
+        **_base_job_kwargs(
+            "register-gate",
+            "Register candidate; promote to production and archive the old one if it wins",
+        ),
+        command=(
+            "python -m gates.register_gate register "
+            "--model-path ${{inputs.model}} "
+            f"--model-name {MODEL_NAME} "
+            "--auto-promote"
+        ),
+        inputs={"model": Input(type="uri_folder")},
     )
 
 
 @dsl.pipeline(
-    description="Gated classification pipeline",
+    description="Zookeeper log generator: prep, fit, register and auto-promote",
     experiment_name=CONFIG.pipeline.experiment_name,
     default_compute=CONFIG.compute.compute_cluster,
 )
@@ -97,7 +117,9 @@ def build_pipeline(raw_data: Input, model_dir: Input):
         model_location=model_dir, train_data=prep_step.outputs.processed_data
     )
 
-    return fit_step.outputs
+    register_step = register_component()(model=fit_step.outputs.model)
+
+    return register_step.outputs
 
 
 def main() -> None:
@@ -131,5 +153,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    # main()
-    print("This still works")
+    main()
