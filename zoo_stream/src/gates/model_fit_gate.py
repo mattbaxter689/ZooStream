@@ -31,6 +31,12 @@ def parse_args() -> argparse.Namespace:
         helper="Output folder for the exported adapter + model card",
     )
     parser.add_argument(
+        "--best-params",
+        type=str,
+        default=None,
+        help="Optional best_params.json (file or folder) from the tuning gate",
+    )
+    parser.add_argument(
         "--config",
         type=Path,
         default=Path("configs/model_fit_pipeline.yaml"),
