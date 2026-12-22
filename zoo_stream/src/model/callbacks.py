@@ -181,9 +181,16 @@ class ModelCardCallback(TrainerCallback):
 
         if not state.is_world_process_zero:
             return
+
         if model is None:
-            logger.warning("No model passed to on_train_end; nothing to export")
-            return
+            raise RuntimeError(
+                "Trainer did not pass `model` to on_train_end; Cannot export adapter"
+            )
+
+        if processing_class is None:
+            logger.warning(
+                "No `processing_class` was passed; tokenizer will not be saved with adapter"
+            )
 
         export = self.export_dir
         export.mkdir(parents=True, exist_ok=True)
