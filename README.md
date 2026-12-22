@@ -32,14 +32,8 @@ just serve                         # start the API on http://localhost:8000
 ```
 
 ## Improvements
-## Zoo API:
-- Request logging with structlog
-    - request storing to table?
-- Rate limiting per API key
-- Readme for API
-
 ## Zoo Model
-- Update training data to both structured lines but time based
+- Need to force the data to load the same was as was accessed before
 - Update training script if needed based on changes
 - Add logging callback to store parameters alongside checkpoints
 - Model promotion and register jobs
